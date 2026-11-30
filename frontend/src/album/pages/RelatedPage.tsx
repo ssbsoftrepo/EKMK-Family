@@ -6,7 +6,7 @@ import { href, rememberMe } from '../router';
 import { Face, Hand, Icon, Print, Svg, Title, btnPrimary, btnSecondary } from '../ui';
 import { ScratchReveal, WelcomeHome } from '../Magic';
 import { onceOnThisPhone, reducedMotion } from '../magic';
-import { useGridCols } from '../../lib/useIsPhone';
+import { useGridCols, useIsPhone } from '../../lib/useIsPhone';
 
 const ROWS_PER_PAGE = 5;
 
@@ -124,6 +124,7 @@ const Picker: React.FC<{
   const [q, setQ] = useState('');
   const [batches, setBatches] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+  const phone = useIsPhone();
   const cols = useGridCols();
   const limit = batches * ROWS_PER_PAGE * cols;
 
@@ -138,6 +139,19 @@ const Picker: React.FC<{
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     const words = s.split(/\s+/).filter(Boolean);
+    if (phone && words.length === 0) {
+      const gen1 = byAge(family.members.filter((m) => m.generation === 1));
+      const gen1Children = family.firstGenChildren();
+      const seen = new Set<string>();
+      const combined: FamilyMember[] = [];
+      for (const m of [...gen1, ...gen1Children]) {
+        if (m.id !== exclude && !seen.has(m.id)) {
+          seen.add(m.id);
+          combined.push(m);
+        }
+      }
+      return combined;
+    }
     const filtered = family.members
       .filter((m) => m.id !== exclude)
       .filter((m) =>
@@ -149,7 +163,9 @@ const Picker: React.FC<{
         )
       );
     return byAge(filtered);
-  }, [family, q, exclude]);
+  }, [family, q, exclude, phone]);
+  const effectiveLimit = phone && (!q.trim() || list.length - limit <= cols) ? list.length : limit;
+
   return (
     <div className="flex flex-col gap-4">
       <Title note={note} en={title} ta={ta} />
@@ -157,7 +173,8 @@ const Picker: React.FC<{
       <div className="relative max-w-[560px]">
         <span className="absolute left-4 top-1/2 -translate-y-1/2"><Svg icon={Icon.search} className="w-6 h-6" /></span>
         <label className="sr-only" htmlFor="pick-name">Type a name</label>
-        <input id="pick-name" type="search" value={q} onChange={(e) => { setQ(e.target.value); setBatches(1); }} placeholder="Type a name"
+        <input id="pick-name" type="search" value={q} onChange={(e) => { setQ(e.target.value); setBatches(1); }}
+          placeholder={phone ? 'Not below? Search anyone' : 'Type a name'}
           className="w-full min-h-[60px] rounded-[18px] border-2 border-album-leaf bg-white pl-[52px] pr-4 text-[19px]" />
       </div>
       {list.length === 0 ? (
@@ -167,7 +184,7 @@ const Picker: React.FC<{
         </div>
       ) : (
         <div className="grid gap-3 sm:gap-3.5 grid-cols-2 sm:grid-cols-3 md:grid-cols-5 max-w-[880px] mx-auto w-full">
-          {list.slice(0, limit).map((m) => (
+          {list.slice(0, effectiveLimit).map((m) => (
             <button key={m.id} type="button" onClick={() => onPick(m)}
               className="w-full h-full text-left text-album-leaf bg-white rounded-[16px] p-2 pb-2.5 flex flex-col justify-between gap-1 shadow-soft hover:shadow-pop-sm lift transition">
               <Face member={m} className="w-full aspect-square" rounded="rounded-[12px]" />
@@ -186,7 +203,7 @@ const Picker: React.FC<{
           ))}
         </div>
       )}
-      {list.length > limit && (
+      {list.length > effectiveLimit && (
         <button
           type="button"
           onClick={handleShowMore}
@@ -199,7 +216,7 @@ const Picker: React.FC<{
               Loading...
             </>
           ) : (
-            `Show more (${list.length - limit} left)`
+            `Show more (${list.length - effectiveLimit} left)`
           )}
         </button>
       )}

@@ -40,6 +40,9 @@ export const FindPage: React.FC<{ family: Family }> = ({ family }) => {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const words = q.split(/\s+/).filter(Boolean);
+    if (phone && words.length === 0) {
+      return family.firstGenChildren();
+    }
     const filtered = family.members.filter((m) =>
       words.length === 0 ||
       words.every((w) =>
@@ -49,7 +52,9 @@ export const FindPage: React.FC<{ family: Family }> = ({ family }) => {
       )
     );
     return byAge(filtered);
-  }, [family, query]);
+  }, [family, query, phone]);
+
+  const effectiveLimit = phone && (!query.trim() || results.length - limit <= cols) ? results.length : limit;
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,7 +64,7 @@ export const FindPage: React.FC<{ family: Family }> = ({ family }) => {
       <div className="relative max-w-[560px]">
         <span className="absolute left-4 top-1/2 -translate-y-1/2"><Svg icon={Icon.search} className="w-6 h-6" /></span>
         <input id="find-name" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setBatches(1); }}
-          placeholder={phone ? 'Name, town or job' : 'Type a name, a town or a job'} autoComplete="off"
+          placeholder={phone ? 'Not below? Name, town or job' : 'Type a name, a town or a job'} autoComplete="off"
           className="w-full min-h-[60px] rounded-[18px] border-2 border-album-leaf bg-white pl-[52px] pr-4 text-[19px] text-album-leaf" />
       </div>
 
@@ -72,10 +77,10 @@ export const FindPage: React.FC<{ family: Family }> = ({ family }) => {
         </div>
       ) : (
         <div className="grid gap-3 sm:gap-3.5 grid-cols-2 sm:grid-cols-3 md:grid-cols-5 max-w-[880px] mx-auto w-full">
-          {results.slice(0, limit).map((m: FamilyMember) => <PersonTile key={m.id} member={m} href={href.person(m.id)} line={whoLine(family, m)} />)}
+          {results.slice(0, effectiveLimit).map((m: FamilyMember) => <PersonTile key={m.id} member={m} href={href.person(m.id)} line={whoLine(family, m)} />)}
         </div>
       )}
-      {results.length > limit && (
+      {results.length > effectiveLimit && (
         <button
           type="button"
           onClick={handleShowMore}
@@ -88,7 +93,7 @@ export const FindPage: React.FC<{ family: Family }> = ({ family }) => {
               Loading...
             </>
           ) : (
-            `Show more (${results.length - limit} left)`
+            `Show more (${results.length - effectiveLimit} left)`
           )}
         </button>
       )}
