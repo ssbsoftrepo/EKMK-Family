@@ -30,6 +30,34 @@ export const AlbumApp: React.FC = () => {
   const night = useDayPart() === 'night';
   useSiteTheme(settings.siteTheme);
 
+  // Prevent right-click menu (except inside text inputs), drag-to-save, and Ctrl+S / Ctrl+P shortcuts.
+  useEffect(() => {
+    const blockContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+    };
+    const blockDrag = (e: DragEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'IMG' || target.closest('.protected-photo'))) {
+        e.preventDefault();
+      }
+    };
+    const blockShortcuts = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener('contextmenu', blockContextMenu);
+    document.addEventListener('dragstart', blockDrag);
+    document.addEventListener('keydown', blockShortcuts);
+    return () => {
+      document.removeEventListener('contextmenu', blockContextMenu);
+      document.removeEventListener('dragstart', blockDrag);
+      document.removeEventListener('keydown', blockShortcuts);
+    };
+  }, []);
+
   // Easter egg: tap the KMK logo five times quickly to open the secret family drawer.
   const [drawer, setDrawer] = useState(false);
   const [wobble, setWobble] = useState(0);
@@ -79,11 +107,12 @@ export const AlbumApp: React.FC = () => {
                 }}
                 title="Click to view full photo · புகைப்படத்தைப் பெரிதாகப் பார்க்க கிளிக் செய்க"
                 aria-label="View family photo in full size"
-                className="group relative w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full overflow-hidden p-0.5 ring-2 ring-album-turmeric hover:ring-[3px] shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex-shrink-0 bg-album-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-album-terracotta"
+                className="protected-photo group relative w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full overflow-hidden p-0.5 ring-2 ring-album-turmeric hover:ring-[3px] shadow-[0_2px_8px_rgba(0,0,0,0.18)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex-shrink-0 bg-album-paper focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-album-terracotta"
               >
                 <img
                   src={headerPhoto}
                   alt="Family photo"
+                  draggable={false}
                   className="w-full h-full object-cover rounded-full group-hover:brightness-105 transition-all"
                 />
                 <span className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full text-white">

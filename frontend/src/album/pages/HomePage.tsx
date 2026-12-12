@@ -49,9 +49,9 @@ export const HomePage: React.FC<{ family: Family }> = ({ family }) => {
             {eldersOnTop ? (
               <EldersTogether people={founders} />
             ) : (
-              <div className="aspect-[16/10] rounded-md overflow-hidden relative flex items-end justify-center bg-album-peach">
+              <div className="protected-photo aspect-[16/10] rounded-md overflow-hidden relative flex items-end justify-center bg-album-peach">
                 {groupPhoto ? (
-                  <img src={groupPhoto} alt="Our family together" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={groupPhoto} alt="Our family together" draggable={false} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   <GroupSilhouette />
                 )}

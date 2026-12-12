@@ -41,6 +41,34 @@ export function App() {
   const [signedIn, setSignedIn] = useState(() => !!adminSession.get());
   const [notice, setNotice] = useState<string | undefined>();
 
+  // Prevent right-click menu (except inside text inputs), drag-to-save, and Ctrl+S / Ctrl+P shortcuts.
+  useEffect(() => {
+    const blockContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      e.preventDefault();
+    };
+    const blockDrag = (e: DragEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'IMG' || target.closest('.protected-photo'))) {
+        e.preventDefault();
+      }
+    };
+    const blockShortcuts = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener('contextmenu', blockContextMenu);
+    document.addEventListener('dragstart', blockDrag);
+    document.addEventListener('keydown', blockShortcuts);
+    return () => {
+      document.removeEventListener('contextmenu', blockContextMenu);
+      document.removeEventListener('dragstart', blockDrag);
+      document.removeEventListener('keydown', blockShortcuts);
+    };
+  }, []);
+
   useEffect(() => {
     const onSignedOut = (e: Event) => {
       const status = (e as CustomEvent<number>).detail;

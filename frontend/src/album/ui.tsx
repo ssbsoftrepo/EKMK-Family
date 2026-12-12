@@ -39,7 +39,7 @@ export const Face: React.FC<{ member: FamilyMember; className?: string; rounded?
   const showImg = !!member.photoUrl && !errored;
 
   return (
-    <span className={`${className} ${rounded} ${ring} overflow-hidden flex-shrink-0 flex items-end justify-center relative`} style={{ background: toneFor(member.id) }}>
+    <span className={`${className} ${rounded} ${ring} protected-photo overflow-hidden flex-shrink-0 flex items-end justify-center relative`} style={{ background: toneFor(member.id) }}>
       {showImg ? (
         <>
           {!loaded && (
@@ -51,6 +51,7 @@ export const Face: React.FC<{ member: FamilyMember; className?: string; rounded?
             ref={imgRef}
             src={member.photoUrl}
             alt=""
+            draggable={false}
             onLoad={() => setLoaded(true)}
             onError={() => setErrored(true)}
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-150 ${loaded ? 'opacity-100' : 'opacity-0'}`}

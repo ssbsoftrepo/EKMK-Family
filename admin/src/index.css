@@ -121,3 +121,25 @@
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(182, 149, 91, 0.3);
 }
+
+/* Anti-save protection for family photos (blocks long-press menu, drag, and text selection). */
+.protected-photo {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.protected-photo img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media print {
+  .protected-photo,
+  img {
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+}

@@ -44,7 +44,11 @@ export const SecretDrawerSettings: React.FC<{
       </label>
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
       <div className="flex flex-wrap items-center gap-3">
-        {photoUrl && <img src={photoUrl} alt="In the secret drawer" className="w-28 h-20 object-cover rounded-lg border-2 border-white shadow" />}
+        {photoUrl && (
+          <span className="protected-photo inline-block rounded-lg overflow-hidden border-2 border-white shadow">
+            <img src={photoUrl} alt="In the secret drawer" draggable={false} className="w-28 h-20 object-cover block" />
+          </span>
+        )}
         <button type="button" className={btnDark} disabled={uploading} onClick={() => input.current?.click()}>
           {uploading ? 'Uploading…' : photoUrl ? 'Change the photo' : 'Add an old photo'}
         </button>

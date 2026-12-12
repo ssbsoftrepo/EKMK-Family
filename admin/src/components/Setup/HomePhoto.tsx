@@ -40,7 +40,13 @@ export const HomePhoto: React.FC<{ url: string; onChange: (url: string) => Promi
     <section className={`${card} flex flex-wrap gap-5 items-center`}>
       <div className="flex-[1_1_260px] max-w-[360px] bg-white p-2 rounded-[10px] shadow-[0_8px_20px_rgb(var(--c-leaf)/0.16)] -rotate-1">
         <div className="aspect-[16/10] rounded-md bg-album-peach overflow-hidden flex items-center justify-center">
-          {url ? <img src={url} alt="Home page photo" className="w-full h-full object-cover" /> : <span className="font-hand text-xl text-album-leaf">no photo yet</span>}
+          {url ? (
+            <span className="protected-photo block w-full h-full">
+              <img src={url} alt="Home page photo" draggable={false} className="w-full h-full object-cover" />
+            </span>
+          ) : (
+            <span className="font-hand text-xl text-album-leaf">no photo yet</span>
+          )}
         </div>
       </div>
       <div className="flex-[1_1_280px] min-w-0 flex flex-col gap-2.5">

@@ -240,7 +240,9 @@ export const MemberEditor: React.FC<{ member: FamilyMember; onBack: () => void; 
             <div className="bg-white p-2 rounded-[10px] shadow-[0_8px_20px_rgba(30,70,54,0.16)] rotate-1">
               <div className="w-[200px] h-[150px] rounded-md bg-album-peach overflow-hidden flex items-center justify-center">
                 {couplePhoto ? (
-                  <img src={couplePhoto} alt="First generation couple" className="w-full h-full object-cover" />
+                  <span className="protected-photo block w-full h-full">
+                    <img src={couplePhoto} alt="First generation couple" draggable={false} className="w-full h-full object-cover" />
+                  </span>
                 ) : (
                   <span className="font-hand text-lg text-album-leaf text-center p-2">no couple photo yet</span>
                 )}

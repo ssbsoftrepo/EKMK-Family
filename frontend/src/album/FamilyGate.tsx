@@ -110,7 +110,9 @@ const FamilySignIn: React.FC<{ onDone: () => void }> = ({ onDone }) => {
           <div className="flex items-center gap-3">
             {cachedPhoto ? (
               <span key={wrong} className={`w-14 h-14 rounded-full overflow-hidden p-0.5 ring-2 ring-album-turmeric shadow flex-shrink-0 bg-album-paper ${wrong ? 'logo-wobble' : ''}`}>
-                <img src={cachedPhoto} alt="KMK Family" className="w-full h-full object-cover rounded-full" />
+                <span className="protected-photo block w-full h-full rounded-full overflow-hidden">
+                  <img src={cachedPhoto} alt="KMK Family" draggable={false} className="w-full h-full object-cover rounded-full" />
+                </span>
               </span>
             ) : (
               <span aria-hidden="true" key={wrong} className={`site-logo w-14 h-14 rounded-full bg-album-leaf text-album-turmeric flex items-center justify-center text-lg font-extrabold flex-shrink-0 ${wrong ? 'logo-wobble' : ''}`}>KMK</span>

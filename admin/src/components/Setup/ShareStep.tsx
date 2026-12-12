@@ -170,7 +170,9 @@ const EldersCouplePhoto: React.FC = () => {
       <div className="flex-[1_1_260px] max-w-[360px] bg-white p-2 rounded-[10px] shadow-[0_8px_20px_rgba(30,70,54,0.16)] rotate-1">
         <div className="aspect-[16/10] rounded-md bg-album-peach overflow-hidden flex items-center justify-center">
           {currentPhoto ? (
-            <img src={currentPhoto} alt="Family group photo" className="w-full h-full object-cover" />
+            <span className="protected-photo block w-full h-full">
+              <img src={currentPhoto} alt="Family group photo" draggable={false} className="w-full h-full object-cover" />
+            </span>
           ) : (
             <span className="font-hand text-xl text-album-leaf">no group photo yet</span>
           )}

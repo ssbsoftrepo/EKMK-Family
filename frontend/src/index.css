@@ -97,6 +97,20 @@
   /* The logo gives a little wobble while it counts taps. */
   .logo-wobble { animation: wobble .35s ease-in-out; }
 
+  /* Anti-save protection for family photos (blocks long-press menu, drag, and text selection). */
+  .protected-photo {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .protected-photo img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+  }
+
 
   /* ---------- Welcome after the right family password (album/WelcomeIn.tsx) ---------- */
   .welcome-in { animation: welcome-out .45s ease-in 1.1s forwards; }
@@ -175,4 +189,12 @@
   .door-leaf { display: none; }
   .vaanga-behind { animation: none; opacity: 1; }
   .door-kolam { animation: none; stroke-dashoffset: 0; }
+}
+
+@media print {
+  .protected-photo,
+  img {
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
 }

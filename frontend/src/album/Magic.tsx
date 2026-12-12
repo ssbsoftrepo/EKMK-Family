@@ -95,8 +95,8 @@ export const SecretDrawer: React.FC<{ note: string; photoUrl: string; onClose: (
           <button type="button" onClick={onClose} className="min-h-[48px] px-4 rounded-2xl border-2 border-album-leaf bg-white font-bold text-album-leaf">Close</button>
         </div>
         {photoUrl && (
-          <figure className="m-0 bg-white p-2.5 rounded-[10px] shadow-[0_10px_24px_rgb(var(--c-leaf)/0.2)] rotate-1">
-            <img src={photoUrl} alt="From the family archive" className="w-full rounded-md" />
+          <figure className="protected-photo relative overflow-hidden m-0 bg-white p-2.5 rounded-[10px] shadow-[0_10px_24px_rgb(var(--c-leaf)/0.2)] rotate-1">
+            <img src={photoUrl} alt="From the family archive" draggable={false} className="w-full rounded-md" />
           </figure>
         )}
         <p className="m-0 text-[18px] leading-relaxed text-album-leaf whitespace-pre-line bg-white rounded-2xl p-4">

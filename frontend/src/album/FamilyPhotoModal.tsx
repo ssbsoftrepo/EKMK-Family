@@ -61,14 +61,17 @@ export const FamilyPhotoModal: React.FC<FamilyPhotoModalProps> = ({
           </div>
         )}
 
-        <img
-          src={photoUrl}
-          alt="Family logo photo"
-          onLoad={() => setLoaded(true)}
-          className={`max-w-full max-h-[80vh] w-auto h-auto object-contain rounded-[14px] sm:rounded-[18px] shadow-sm transition-opacity duration-200 ${
-            loaded ? 'opacity-100' : 'opacity-0 hidden'
-          }`}
-        />
+        <div className="protected-photo relative overflow-hidden rounded-[14px] sm:rounded-[18px]">
+          <img
+            src={photoUrl}
+            alt="Family logo photo"
+            draggable={false}
+            onLoad={() => setLoaded(true)}
+            className={`max-w-full max-h-[80vh] w-auto h-auto object-contain rounded-[14px] sm:rounded-[18px] shadow-sm transition-opacity duration-200 ${
+              loaded ? 'opacity-100' : 'opacity-0 hidden'
+            }`}
+          />
+        </div>
       </div>
     </div>
   );
