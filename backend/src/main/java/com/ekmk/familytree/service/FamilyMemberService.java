@@ -413,7 +413,7 @@ public class FamilyMemberService {
 
         // If this member's branch changed from root or another branch, propagate to direct children who shared the old branch
         if (existing.getBranchId() != null && !existing.getBranchId().equals(oldBranchId) && !"root".equals(existing.getBranchId())) {
-            propagateBranchToChildren(existing);
+            propagateBranchToChildren(existing, oldBranchId);
         }
 
         if (updates.getChildIds() != null && !updates.getChildIds().isEmpty()) {
@@ -440,11 +440,13 @@ public class FamilyMemberService {
         }
     }
 
-    private void propagateBranchToChildren(FamilyMember parent) {
+    private void propagateBranchToChildren(FamilyMember parent, String oldBranchId) {
         if (parent.getChildIds() == null || parent.getChildIds().isEmpty()) return;
         for (String childId : parent.getChildIds()) {
             memberRepository.findById(childId).ifPresent(child -> {
-                if (child.getBranchId() == null || "root".equals(child.getBranchId()) || child.getBranchId().equals(parent.getBranchId())) {
+                if (child.getBranchId() == null || "root".equals(child.getBranchId())
+                        || (oldBranchId != null && child.getBranchId().equals(oldBranchId))
+                        || child.getBranchId().equals(parent.getBranchId())) {
                     child.setBranchId(parent.getBranchId());
                     child.setBranchName(parent.getBranchName());
                     child.setBranchNameTamil(parent.getBranchNameTamil());
@@ -453,7 +455,8 @@ public class FamilyMemberService {
                     if (child.getSpouseIds() != null) {
                         for (String spId : child.getSpouseIds()) {
                             memberRepository.findById(spId).ifPresent(sp -> {
-                                if (sp.getBranchId() == null || "root".equals(sp.getBranchId())) {
+                                if (sp.getBranchId() == null || "root".equals(sp.getBranchId())
+                                        || (oldBranchId != null && sp.getBranchId().equals(oldBranchId))) {
                                     sp.setBranchId(parent.getBranchId());
                                     sp.setBranchName(parent.getBranchName());
                                     sp.setBranchNameTamil(parent.getBranchNameTamil());
@@ -462,7 +465,7 @@ public class FamilyMemberService {
                             });
                         }
                     }
-                    propagateBranchToChildren(child);
+                    propagateBranchToChildren(child, oldBranchId);
                 }
             });
         }

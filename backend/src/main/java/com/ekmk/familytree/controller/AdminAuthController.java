@@ -1,6 +1,7 @@
 package com.ekmk.familytree.controller;
 
 import com.ekmk.familytree.security.AdminAuthService;
+import com.ekmk.familytree.security.FamilyAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class AdminAuthController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody(required = false) Map<String, String> body, HttpServletRequest request) {
         String password = body == null ? null : body.get("password");
-        return switch (auth.login(password, request.getRemoteAddr())) {
+        return switch (auth.login(password, FamilyAuthService.clientAddress(request))) {
             case OK -> ResponseEntity.ok(Map.of("token", auth.issueToken()));
             case WRONG_PASSWORD -> ResponseEntity.status(401).body(Map.of("error", "That password isn't right. Please try again."));
             case LOCKED_OUT -> ResponseEntity.status(429).body(Map.of("error",

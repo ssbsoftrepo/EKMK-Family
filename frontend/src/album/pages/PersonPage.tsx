@@ -46,6 +46,10 @@ export const PersonPage: React.FC<{ family: Family; id: string }> = ({ family, i
   useBirthdayPetals(isBirthday, `person-${id}`);
 
   useEffect(() => {
+    setTurnedMember(null);
+  }, [id]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setTurnedMember(null);
     };
